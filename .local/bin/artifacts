@@ -86,9 +86,9 @@ def render_csv(text: str, limit: int = 2000) -> str:
     n = len(head)
     widths = []
     for i in range(n):
-        lens = sorted(len(r[i]) for r in body[:200] if i < len(r))
+        lens = sorted(9 if re.fullmatch(r"https?://\S+", r[i]) else len(r[i]) for r in body[:200] if i < len(r))
         p80 = lens[int(len(lens) * 0.8)] if lens else 0
-        widths.append(max(6, min(60, p80 + 3)))
+        widths.append(max(8, min(50, p80 + 3)))
     total = sum(widths)
     cols = "".join(f'<col style="width:{w / total * 100:.1f}%">' for w in widths)
     out = [f"<table><colgroup>{cols}</colgroup><thead><tr>"]
