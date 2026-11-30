@@ -109,6 +109,31 @@ def page(title: str, body: str, dl: str) -> str:
             .replace("{{BODY}}", body))
 
 
+CONF = pathlib.Path.home() / ".config/artifacts"
+
+
+def gallery_token() -> str:
+    CONF.mkdir(parents=True, exist_ok=True)
+    p = CONF / "gallery"
+    if not p.is_file():
+        import secrets
+        p.write_text(secrets.token_hex(8), encoding="utf-8")
+    return p.read_text(encoding="utf-8").strip()
+
+
+def gallery() -> str:
+    items = list_artifacts()
+    rows = "".join(
+        f'<li><a href="/{i["id"]}/">{H.escape(i["title"])}</a> '
+        f'<span class="muted">{i["kind"]} · v{i["version"]}</span></li>'
+        for i in items)
+    out = ROOT / "g" / gallery_token()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page("Артефакты", f"<h1>Артефакты</h1><ul class='gallery'>{rows}</ul>", ""), encoding="utf-8")
+    (ROOT / "index.html").write_text(page("Артефакты", "<p class='muted'>нет доступа</p>", ""), encoding="utf-8")
+    return f"{base_url()}/g/{gallery_token()}/"
+
+
 def publish(title: str, kind: str, content: str, art_id: str | None = None) -> dict:
     if kind not in KINDS:
         raise SystemExit(f"kind должен быть один из {sorted(KINDS)}")
@@ -128,6 +153,7 @@ def publish(title: str, kind: str, content: str, art_id: str | None = None) -> d
     (art / "index.html").write_text((vdir / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
     meta["versions"].append({"n": version, "at": time_now(), "source": SOURCE[kind]})
     save_meta(art, meta)
+    gallery()
     return {"id": art_id, "version": version, "url": f"{base_url()}/{art_id}/", "source": str(vdir / SOURCE[kind])}
 
 
@@ -139,7 +165,7 @@ def time_now() -> str:
 def list_artifacts() -> list[dict]:
     out = []
     for art in sorted(ROOT.iterdir()) if ROOT.is_dir() else []:
-        if not art.is_dir() or art.name.startswith("."):
+        if not art.is_dir() or art.name.startswith(".") or not meta_path(art).is_file():
             continue
         meta = load_meta(art)
         latest = max([v["n"] for v in meta.get("versions", [])] or [0])
@@ -225,6 +251,9 @@ def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "list"
     if cmd == "mcp":
         return mcp()
+    if cmd == "gallery":
+        print(gallery())
+        return 0
     if cmd == "list":
         print(json.dumps(list_artifacts(), ensure_ascii=False, indent=2))
         return 0
