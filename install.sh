@@ -27,7 +27,9 @@ case "${1:-}" in
     exit 0
     ;;
   --uninstall)
-    rm -f "$bin/artifacts" "$unit/artifacts.service"
+    rm -f "$bin/artifacts" "$unit/artifacts.service" \
+      "$HOME/.config/opencode/skills/artifact/SKILL.md" \
+      "$HOME/.config/opencode/skills/artifact/template.html"
     systemctl --user daemon-reload 2>/dev/null || true
     echo "removed: artifacts symlinks"
     exit 0
@@ -36,6 +38,8 @@ esac
 
 link "$repo/.local/bin/artifacts" "$bin/artifacts"
 link "$repo/.config/systemd/user/artifacts.service" "$unit/artifacts.service"
+link "$repo/.config/opencode/skills/artifact/SKILL.md" "$HOME/.config/opencode/skills/artifact/SKILL.md"
+link "$repo/.config/opencode/skills/artifact/template.html" "$HOME/.config/opencode/skills/artifact/template.html"
 systemctl --user daemon-reload
 
 if [ "${1:-}" = "--enable" ]; then
