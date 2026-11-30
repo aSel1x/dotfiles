@@ -83,7 +83,15 @@ def render_csv(text: str, limit: int = 2000) -> str:
     if len(body) > limit:
         body = body[:limit]
     cell = lambda v: f'<a class="btn" href="{H.escape(v)}" target="_blank" rel="noreferrer">Открыть</a>' if re.fullmatch(r"https?://\S+", v) else H.escape(v)
-    out = ["<table><thead><tr>"]
+    n = len(head)
+    widths = []
+    for i in range(n):
+        lens = sorted(len(r[i]) for r in body[:200] if i < len(r))
+        p80 = lens[int(len(lens) * 0.8)] if lens else 0
+        widths.append(max(6, min(60, p80 + 3)))
+    total = sum(widths)
+    cols = "".join(f'<col style="width:{w / total * 100:.1f}%">' for w in widths)
+    out = [f"<table><colgroup>{cols}</colgroup><thead><tr>"]
     out += [f"<th>{H.escape(c)}</th>" for c in head]
     out.append("</tr></thead><tbody>")
     for r in body:
