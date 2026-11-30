@@ -35,6 +35,10 @@
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
+      },
+      "artifacts": {
+        "type": "local",
+        "command": ["/usr/bin/python3", "/home/asel1x/.local/bin/artifacts", "mcp"]
       }
     }
   }
