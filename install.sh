@@ -28,6 +28,7 @@ case "${1:-}" in
     ;;
   --uninstall)
     rm -f "$bin/artifacts" "$unit/artifacts.service" \
+      "$HOME/.config/opencode/opencode.jsonc" \
       "$HOME/.config/opencode/skills/artifact/SKILL.md" \
       "$HOME/.config/opencode/skills/artifact/template.html"
     systemctl --user daemon-reload 2>/dev/null || true
@@ -38,6 +39,7 @@ esac
 
 link "$repo/.local/bin/artifacts" "$bin/artifacts"
 link "$repo/.config/systemd/user/artifacts.service" "$unit/artifacts.service"
+link "$repo/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
 link "$repo/.config/opencode/skills/artifact/SKILL.md" "$HOME/.config/opencode/skills/artifact/SKILL.md"
 link "$repo/.config/opencode/skills/artifact/template.html" "$HOME/.config/opencode/skills/artifact/template.html"
 systemctl --user daemon-reload
